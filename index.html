@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SU Casework Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, official, trustworthy student-facing software
+   IDEA: a casework file: one case, its timeline and its correspondence
+   PICTURE: the live case thread with a progress track is the hero
+   COLOUR and TYPE: white ground, black ink, SU blue for structure, yellow for highlights; Plus Jakarta Sans
+   LAYOUT: top bar, left nav, case thread centre, case facts right; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0d12);--ink:light-dark(#0b0b10,#f1f2f5);--mute:light-dark(#5b6070,#a2a8b8);
+--line:light-dark(#e6e8ee,#232836);--soft:light-dark(#f6f7fa,#131722);--card:light-dark(#ffffff,#10131b);
+--blue:light-dark(#1d4ed8,#5b8cff);--blue-s:light-dark(#eaf0ff,#16213f);--yel:#ffc700;--yel-s:light-dark(#fff6d1,#3a3110);
+--ok:light-dark(#11795a,#4cd6a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+.top{display:flex;align-items:center;gap:14px;padding:12px max(3vw,16px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:17px;position:relative;flex:none}
+.logo::after{content:"";position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;background:var(--yel);border:3px solid var(--card)}
+.brand b{display:block;font-size:17px;line-height:1.1}.brand span{font-size:13px;color:var(--mute)}
+.demo{margin-left:auto;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.foot{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.who{display:flex;align-items:center;gap:10px;font-size:14px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.av.s{background:var(--blue-s);color:var(--blue)}.av.k{background:var(--yel-s);color:light-dark(#7a5b00,#ffd84d)}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 67px)}
+nav{border-right:1px solid var(--line);padding:20px 12px;background:var(--soft)}
+nav a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
+nav a:hover{background:var(--card)}nav a.on{background:var(--blue);color:#fff}
+nav a .n{margin-left:auto;background:var(--yel);color:#1a1400;font-size:12px;border-radius:99px;padding:0 8px}
+nav small{display:block;margin:22px 12px 6px;color:var(--mute);font-size:13px}
+main{padding:clamp(18px,3vw,36px) max(3vw,16px);max-width:1240px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:6px 0 6px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 12px}
+.crumb{font-size:14px;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 22px}
+.pill{font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
+.p-blue{background:var(--blue-s);color:var(--blue)}.p-yel{background:var(--yel-s);color:light-dark(#7a5b00,#ffd84d)}.p-ok{background:light-dark(#e3f6ee,#0f2a20);color:var(--ok)}.p-grey{background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-bottom:22px}
+.st{position:relative;padding-top:30px;font-size:13px;color:var(--mute)}
+.st::before{content:"";position:absolute;top:10px;left:0;right:0;height:4px;background:var(--line)}
+.st.done::before{background:var(--blue)}.st.now::before{background:var(--blue)}
+.st i{position:absolute;top:2px;left:0;width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--line)}
+.st.done i{background:var(--blue);border-color:var(--blue)}.st.now i{background:var(--yel);border-color:var(--yel);box-shadow:0 0 0 5px var(--yel-s)}
+.st b{display:block;color:var(--ink);font-size:14px;padding-right:6px}
+.thread{display:flex;flex-direction:column;gap:16px}
+.msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px}
+.bub{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.msg.staff .bub{background:var(--soft)}
+.msg.sys .bub{background:var(--blue-s);border-color:transparent}
+.hd{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:6px}
+.hd b{font-size:15px}.hd span{font-size:13px;color:var(--mute)}.hd time{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.bub p{margin:0 0 8px}.bub p:last-child{margin:0}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:10px 0 0;padding:12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:600}
+.day{text-align:center;font-size:13px;color:var(--mute);position:relative}
+.day::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.day span{position:relative;background:var(--card);padding:0 10px}
+.compose{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+textarea,input,select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn.y{background:var(--yel);color:#1a1400}.btn.g{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.side{display:flex;flex-direction:column;gap:16px}
+.facts{margin:0;display:grid;gap:12px;font-size:14px}
+.facts div{display:grid;gap:2px}.facts dt{color:var(--mute);font-size:13px}.facts dd{margin:0;font-weight:600}
+.due{background:var(--yel-s);border:1px solid light-dark(#f5df8a,#5a4a14);border-radius:16px;padding:18px}
+.due .big{font-size:40px;font-weight:800;line-height:1}
+.bar{height:8px;border-radius:99px;background:light-dark(#f1e3a4,#4a3d12);margin:12px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.adv{display:flex;gap:12px;align-items:center}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:16px}.stat b{display:block;font-size:30px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.stat.hl{background:var(--blue);color:#fff;border-color:var(--blue)}.stat.hl span{color:#dfe7ff}
+.form{max-width:680px;display:grid;gap:16px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+.hint{font-weight:400;font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.view{display:none}.view.on{display:block}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}nav a{flex:none}nav small{display:none}.who .nm{display:none}.track{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 16px 34px}.st::before{top:4px;bottom:-4px;left:8px;right:auto;width:4px;height:auto}.st:last-child::before{display:none}.st i{top:0}.st b{display:inline;margin-right:8px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.brand span{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">SU</div>
+  <div class="brand"><b>Student Union</b><span>Advice &amp; Casework</span></div>
+  <span style="margin-left:auto"></span>
+  <div class="who"><div class="av s" id="whoAv">ST</div><span class="nm" id="whoNm">Student 2391706</span></div>
+</header>
+<div class="shell">
+  <nav aria-label="Main">
+    <small>Student</small>
+    <a href="#case" data-v="case">My case <span class="n" id="unread">1</span></a>
+    <a href="#new" data-v="new">New request</a>
+    <small>SU staff</small>
+    <a href="#queue" data-v="queue">Case queue</a>
+  </nav>
+  <main>
+    <!-- CASE VIEW -->
+    <section class="view" id="v-case">
+      <div class="crumb">My cases › SU-2026-0417</div>
+      <h1>Remark request: Assessment component 1001</h1>
+      <div class="meta">
+        <span class="pill p-blue">In progress</span>
+        <span class="pill p-yel">Awaiting faculty decision</span>
+        <span class="pill p-grey">Academic · Remark</span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="track" aria-label="Case progress">
+            <div class="st done"><i></i><b>Submitted</b>17 Nov</div>
+            <div class="st done"><i></i><b>Acknowledged</b>18 Nov</div>
+            <div class="st done"><i></i><b>Sent to faculty</b>24 Nov</div>
+            <div class="st now"><i></i><b>Under review</b>Now</div>
+          </div>
+          <h2>Correspondence</h2>
+          <div class="thread" id="thread"></div>
+          <div class="compose">
+            <label for="reply">Reply to your adviser <span class="hint" id="replyHint">Visible to you and the SU advice team</span></label>
+            <textarea id="reply" placeholder="Write a message…"></textarea>
+            <div class="row">
+              <button class="btn" id="send">Send message</button>
+            </div>
+          </div>
+        </div>
+        <aside class="side">
+          <div class="card">
+            <h2>Your adviser</h2>
+            <div class="adv"><div class="av k">KM</div><div><b>Katie Morgan</b><div class="hint">Academic Adviser, SU Advice Service</div></div></div>
+            <p class="note">Usual reply time: 2 working days</p>
+          </div>
+          <div class="card">
+            <h2>Case details</h2>
+            <dl class="facts">
+              <div><dt>Case reference</dt><dd>SU-2026-0417</dd></div>
+              <div><dt>Assessment</dt><dd>Component 1001 · Research Methods (MOD1001)</dd></div>
+              <div><dt>Request</dt><dd>Remark by a new, independent marker</dd></div>
+              <div><dt>Grounds</dt><dd>Concern that marking was biased</dd></div>
+              <div><dt>Attachments</dt><dd>Marked script.pdf · Feedback sheet.pdf</dd></div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- NEW REQUEST -->
+    <section class="view" id="v-new">
+      <div class="crumb">New request</div>
+      <h1>Request a remark</h1>
+      <p class="hint" style="font-size:15px;margin:0 0 22px">An SU adviser will acknowledge your request within 2 working days and keep you updated here.</p>
+      <form class="form card" id="newForm">
+        <label>Assessment component code<input id="fCode" required value="1001"></label>
+        <label>Module<input id="fMod" required value="Research Methods (MOD1001)"></label>
+        <label>Reason for remark
+          <select id="fReason"><option>Concern that marking was biased</option><option>Marking criteria not applied</option><option>Administrative or calculation error</option><option>Feedback does not match the mark</option></select>
+        </label>
+        <label>Tell us what happened <span class="hint">Be specific: which parts of the feedback you disagree with and why.</span><textarea id="fText" required>I believe the mark given for this assessment does not reflect the work submitted, and I am concerned the marking was biased. I would like the work to be remarked by a new, independent marker.</textarea></label>
+        <label>Outcome you are asking for
+          <select id="fOut"><option>Remark by a new marker</option><option>Second marking review</option><option>Meeting with module leader</option></select>
+        </label>
+        <div class="row"><button class="btn y" type="submit">Submit request</button><span class="hint">Sample form: submitting adds a case to the staff queue</span></div>
+      </form>
+    </section>
+
+    <!-- STAFF QUEUE -->
+    <section class="view" id="v-queue">
+      <div class="crumb">SU staff › Case queue</div>
+      <h1>Advice casework, at a glance</h1>
+      <div class="stats" id="stats"></div>
+      <div class="card scroll">
+        <table class="stack">
+          <thead><tr><th>Ref</th><th>Student</th><th>Type</th><th>Adviser</th><th>Status</th><th>Due</th></tr></thead>
+          <tbody id="queue"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="foot">Student and case details shown are illustrative. Designed by Student Union.</p>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let staff=false;
+const msgs=[
+ {who:'s',date:'Mon 17 Nov 2026',time:'10:42',body:['Dear SU Advice Team,','I would like to request a remark for <b>Assessment component 1001</b> (Research Methods, MOD1001). I believe the result I was given does not reflect the quality of the work submitted, and I am concerned that the marking was biased.','I am formally requesting that my work be reviewed by a new, independent marker. I have attached my marked script and the feedback sheet. Please let me know if anything else is needed.','Kind regards'],kv:[['Component','1001'],['Reason','Concern that marking was biased'],['Requested','New marker']]},
+ {who:'k',date:'Tue 18 Nov 2026',time:'14:05',body:['Hello,','Thank you for getting in touch. I have opened case <b>SU-2026-0417</b> and I will be supporting you with your remark request.','Here is what happens next:'],kv:[['By 24 Nov','Initial review and referral to the Faculty Assessment Office'],['By 15 Dec','Outcome of the remark request'],['Marker','Request for an independent marker noted']],after:['I will update you here at each stage.','Best wishes,<br>Katie Morgan<br>Academic Adviser, SU Advice Service']},
+ {who:'sys',date:'Mon 24 Nov 2026',time:'09:15',body:['<b>Status update:</b> Your request has been processed and referred to the Faculty Assessment Office. We will get back to you once we hear from them.']},
+ {who:'s',date:'Mon 1 Dec 2026',time:'11:30',body:['Hi Katie,','I would like to enquire about the progress of my remark request. Could you let me know where it is in the process and whether a new marker has been assigned?','Thank you']},
+ {who:'k',date:'Tue 2 Dec 2026',time:'16:20',body:['Hello,','Thanks for checking in. Your request has been put through and is still being processed accordingly by the Faculty Assessment Office. Your request for an independent marker has been passed on with it.','We are still on track for an outcome by <b>Monday 15 December</b>. I will message you here as soon as I have an update.','Best wishes,<br>Katie'],unread:true}
+];
+const people={s:{n:'Student 2391706',r:'Student',av:'ST',c:'s'},k:{n:'Katie Morgan',r:'SU Academic Adviser',av:'KM',c:'k'},sys:{n:'Case update',r:'Automatic',av:'SU',c:'s'}};
+const para=a=>(a||[]).map(p=>`<p>${p}</p>`).join('');
+function renderThread(){
+  let last='';
+  $('thread').innerHTML=msgs.map(m=>{
+    const p=people[m.who];
+    const day=m.date!==last?`<div class="day"><span>${esc(m.date)}</span></div>`:'';last=m.date;
+    const kv=m.kv?`<dl class="kv">${m.kv.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:'';
+    const cls=m.who==='k'?'staff':m.who==='sys'?'sys':'';
+    return `${day}<div class="msg ${cls}"><div class="av ${p.c}">${p.av}</div><div class="bub"><div class="hd"><b>${esc(p.n)}</b><span>${esc(p.r)}</span><time>${esc(m.time)}</time></div>${para(m.body)}${kv}${para(m.after)}</div></div>`;
+  }).join('');
+}
+const cases=[
+ {ref:'SU-2026-0417',st:'Student 2391706',type:'Remark request',adv:'Katie Morgan',status:'Under review',p:'p-yel',due:'15 Dec',open:true},
+ {ref:'SU-2026-0412',st:'Amara Okafor',type:'Mitigating circumstances',adv:'Daniel Reid',status:'Awaiting evidence',p:'p-grey',due:'9 Dec'},
+ {ref:'SU-2026-0409',st:'Liam Carter',type:'Academic misconduct',adv:'Katie Morgan',status:'Hearing booked',p:'p-blue',due:'11 Dec'},
+ {ref:'SU-2026-0401',st:'Priya Nair',type:'Housing dispute',adv:'Sophie Lane',status:'In progress',p:'p-blue',due:'18 Dec'},
+ {ref:'SU-2026-0396',st:'Tom Hughes',type:'Remark request',adv:'Daniel Reid',status:'Resolved',p:'p-ok',due:'Closed'}
+];
+function renderQueue(){
+  const open=cases.filter(c=>c.status!=='Resolved').length;
+  $('stats').innerHTML=[[open,'Open cases',true],[cases.filter(c=>c.type==='Remark request').length,'Remark requests'],['1.6','Avg. days to first reply'],['96%','Updates sent on time']].map(([b,s,h])=>`<div class="stat ${h?'hl':''}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('queue').innerHTML=cases.map(c=>`<tr class="${c.open?'click':''}" data-open="${c.open?1:''}"><td><b>${esc(c.ref)}</b></td><td>${esc(c.st)}</td><td>${esc(c.type)}</td><td>${esc(c.adv)}</td><td><span class="pill ${c.p}">${esc(c.status)}</span></td><td style="white-space:nowrap">${esc(c.due)}</td></tr>`).join('');
+}
+function setStaff(on){
+  staff=on;
+  $('whoAv').textContent=on?'KM':'ST';$('whoAv').className='av '+(on?'k':'s');$('whoNm').textContent=on?'Katie Morgan':'Student 2391706';
+  $('replyHint').textContent=on?'Replying as Katie Morgan, SU Adviser':'Visible to you and the SU advice team';
+}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+function show(){
+  const v=['case','new','queue'].includes(location.hash.slice(1))?location.hash.slice(1):'case';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  if(v==='case')$('unread').style.display='none';
+  setStaff(v==='queue');
+  window.scrollTo(0,0);
+}
+$('send').addEventListener('click',()=>{
+  const t=$('reply').value.trim();if(!t){$('reply').focus();return}
+  const d=new Date();
+  msgs.push({who:staff?'k':'s',date:d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),time:d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),body:esc(t).split(/\n+/)});
+  $('reply').value='';renderThread();toast(staff?'Reply sent':'Message sent to Katie');
+});
+$('queue').addEventListener('click',e=>{const r=e.target.closest('tr');if(r&&r.dataset.open){location.hash='case'}});
+$('newForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=String(400+cases.length*7+Math.floor(Math.random()*9)).padStart(4,'0');
+  cases.unshift({ref:'SU-2026-'+n,st:'Student 2391706',type:'Remark request',adv:'Unassigned',status:'New',p:'p-yel',due:'Ack. in 2 days'});
+  renderQueue();toast('Request submitted · SU-2026-'+n);location.hash='queue';
+});
+renderThread();renderQueue();
+window.addEventListener('hashchange',show);show();
+}
+</script>
+</body>
+</html>
